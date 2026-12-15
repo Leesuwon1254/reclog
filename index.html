@@ -217,7 +217,7 @@ function posterHtml(r, w, h, fs) {
 }
 function itemHtml(r) {
   const k = K[r.kind];
-  const meta = r.status === 'want' ? (r.creator ? esc(r.creator) : '') : fmtDate(r.date).slice(2);
+  const meta = r.status === 'want' ? (r.creator ? esc(r.creator) : '') : r.date ? fmtDate(r.date).slice(2) : '날짜 모름';
   return `<button class="item" data-act="open" data-id="${esc(r.id)}">
     ${posterHtml(r, 52, 74, 11)}
     <span class="ii">
@@ -231,7 +231,7 @@ function gridHtml(r) {
   return `<button class="gi" data-act="open" data-id="${esc(r.id)}" aria-label="${esc(r.title)}">
     ${posterHtml(r, 0, 0, 13).replace('width:0px;height:0px;', '')}
     <span class="t1">${esc(r.title)}</span>
-    <span class="meta"><span class="badge ${r.kind}">${K[r.kind].n}</span>${fmtDate(r.date)}</span>
+    <span class="meta"><span class="badge ${r.kind}">${K[r.kind].n}</span>${r.date ? fmtDate(r.date) : '날짜 모름'}</span>
     ${r.rating ? starsRow(r.rating, 13) : '<span class="sub" style="font-size:12px">별점 없음</span>'}</button>`;
 }
 function navHtml() {
@@ -305,7 +305,7 @@ function lookupInner(d) {
       <span class="poster" style="width:46px;height:66px;background:#22252C">${it.image ? `<img src="${esc(it.image)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}</span>
       <span class="ii">
       <span class="t1">${esc(it.title)}${it.original && it.original !== it.title ? ` <span class="sub" style="font-weight:400">${esc(it.original)}</span>` : ''}</span>
-      ${it.publisher ? `<span style="font-size:13px;font-weight:700;color:var(--bk)">${esc(it.publisher)}${it.translator ? ` <span class="sub" style="font-weight:400">· ${esc(it.translator)} 옮김</span>` : ''}</span>` : ''}
+      ${it.publisher ? `<span style="font-size:13px;font-weight:700;color:var(--bk)">${/[가-힣]/.test(it.title) ? '' : '<span class="badge book" style="margin-right:6px">원서</span>'}${esc(it.publisher)}${it.translator ? ` <span class="sub" style="font-weight:400">· ${esc(it.translator)} 옮김</span>` : ''}</span>` : ''}
       <span class="t2">${esc([it.creator, it.year].filter(Boolean).join(' · '))}</span>
       ${it.extra ? `<span class="t2">${esc(it.extra)}</span>` : ''}</span></button>`).join('')}</div>` : `<p class="sub">찾은 ${d.kind === 'movie' ? '영화' : '책'}가 없어요. 제목을 조금 바꾸거나 아래 사이트에서 확인해 주세요.</p>`;
   return `<div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">${btn}<span class="sub">사이트에서 확인</span><span id="sites" style="display:contents">${sitesFor(d.kind, t)}</span></div>
@@ -415,7 +415,9 @@ function vEdit() {
     `<div><label class="l" for="extra">출연 · 상영시간</label><input class="in" id="extra" name="extra" value="${esc(d.extra)}"></div>`}
     ${d.status === 'done' ? `
     <div class="g2">
-      <div><label class="l" for="date">${d.kind === 'movie' ? '본 날짜' : '다 읽은 날'}</label><input class="in" id="date" name="date" type="date" value="${esc(d.date)}"></div>
+      <div style="grid-column:1/-1"><label class="l" for="date">${d.kind === 'movie' ? '본 날짜' : '다 읽은 날'}</label><div style="display:flex;gap:8px;align-items:center">
+        ${d.date ? `<input class="in" id="date" name="date" type="date" value="${esc(d.date)}" style="max-width:220px">` : `<span class="in" style="display:flex;align-items:center;max-width:220px;color:var(--mute)">언제인지 기억 안 남</span>`}
+        <button type="button" class="chip ${d.date ? '' : 'on'}" data-act="dateUnknown" aria-pressed="${!d.date}">모름</button></div></div>
     </div>
     <div><span class="l">${k.where}</span><div class="chips" role="group" aria-label="${k.where}" style="margin:0">${[...k.ways, ...(d.where && !k.ways.includes(d.where) ? [d.where] : [])].map(w => `<button type="button" class="chip ${d.where === w ? 'on' : ''}" data-act="way" data-w="${esc(w)}" aria-pressed="${d.where === w}">${esc(w)}</button>`).join('')}</div></div>
     <div><span class="l">별점</span><div class="rate" role="group" aria-label="별점, 별의 왼쪽을 누르면 반 개">${[1,2,3,4,5].map(n => `<button type="button" data-act="rate" data-n="${n}" aria-label="${n}점 (왼쪽 절반은 ${n - 0.5}점)" aria-pressed="${d.rating >= n - 0.5}">${starSvg(starVal(d.rating, n), 34, '#F5B544')}</button>`).join('')}<span style="margin-left:8px;font-size:18px;font-weight:700;color:var(--mv);min-width:2.5em">${d.rating ? fmtRating(d.rating) : ''}</span></div><p class="sub" style="margin-top:4px;font-size:12px">별의 왼쪽을 누르면 반 개, 오른쪽을 누르면 한 개예요</p></div>
@@ -440,7 +442,7 @@ function vDetail() {
       <h2>${esc(r.title)}</h2>
       ${info ? `<p class="sub">${info}</p>` : ''}
       ${r.extra ? `<p class="sub">${esc(r.extra)}</p>` : ''}
-      ${r.status === 'done' ? `<p class="sub" style="margin-top:6px">${fmtDate(r.date)}</p><div style="margin-top:6px">${starsRow(r.rating, 18)}</div>` : ''}
+      ${r.status === 'done' ? `<p class="sub" style="margin-top:6px">${r.date ? fmtDate(r.date) : (r.kind === 'movie' ? '본' : '읽은') + ' 날짜 모름'}</p><div style="margin-top:6px">${starsRow(r.rating, 18)}</div>` : ''}
     </div></div>
   <div class="chips" style="margin-top:14px"><span class="sub">사이트에서 보기</span>${siteLinks(r.kind, r.title)}${src ? `<a class="chip" style="display:inline-flex;align-items:center;text-decoration:none;height:34px;font-size:13px" href="${esc(src)}" target="_blank" rel="noopener">찾은 출처</a>` : ''}</div>
   ${r.line ? `<div class="block"><h3>한줄평</h3><p class="quote">“${esc(r.line)}”</p></div>` : ''}
@@ -504,7 +506,7 @@ async function drawRecordCard(cv, r, mode) {
   c.textBaseline = 'alphabetic';
   const top = mode === 'story' ? 170 : 110;
   c.font = `700 34px ${FONT}`; c.fillStyle = k.c; c.textAlign = 'center';
-  c.fillText(`${k.n} 기록 · ${fmtDate(r.date)}`, W / 2, top);
+  c.fillText(r.date ? `${k.n} 기록 · ${fmtDate(r.date)}` : `${k.n} 기록`, W / 2, top);
   let y;
   if (mode === 'story') {
     const pw = 600, ph = 860; await drawPoster(c, r, (W - pw) / 2, top + 60, pw, ph, 28); y = top + 60 + ph + 110;
@@ -640,6 +642,7 @@ function vStats() {
     <div><p class="sub">영화</p><p class="big" style="color:var(--mv)">${items.filter(r => r.kind === 'movie').length}<small>편</small></p></div>
     <div><p class="sub">책</p><p class="big" style="color:var(--bk)">${items.filter(r => r.kind === 'book').length}<small>권</small></p></div>
     <div><p class="sub">평균 별점</p><p class="big">${avg}</p></div>
+    ${done().some(r => !r.date) ? `<p class="sub" style="grid-column:1/-1;margin:0;font-size:12px">날짜 모름으로 적은 기록 ${done().filter(r => !r.date).length}개는 연도별 통계에서 빠져요</p>` : ''}
   </div>
   <div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px"><h2 style="margin:0;font-size:16px">월별 기록</h2>
     <span class="sub"><span style="color:var(--mv)">■</span> 영화 <span style="color:var(--bk);margin-left:8px">■</span> 책</span></div>
@@ -751,6 +754,7 @@ document.addEventListener('click', async e => {
       const v = left ? n - 0.5 : n; V.draft.rating = V.draft.rating === v ? 0 : v; rerenderForm(); break; }
     case 'img': $('#imgIn').value = ''; $('#imgIn').click(); break;
     case 'way': syncDraft(); V.draft.where = V.draft.where === b.dataset.w ? '' : b.dataset.w; app.innerHTML = vEdit(); break;
+    case 'dateUnknown': syncDraft(); V.draft.date = V.draft.date ? '' : today(); app.innerHTML = vEdit(); break;
     case 'lookup': runLookup(); break;
     case 'fill': { const it = V.lookup && V.lookup.items[+b.dataset.i]; if (!it) break; syncDraft();
       Object.assign(V.draft, { title: it.title, creator: it.creator || V.draft.creator, year: it.year || V.draft.year, extra: it.extra || V.draft.extra, publisher: it.publisher || V.draft.publisher || '', link: it.url || V.draft.link, imgHint: '' });
