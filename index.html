@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>내 기록장</title>
+<meta name="theme-color" content="#0E0F12">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="내 기록장">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0E0F12;--sf:#17191E;--sf2:#22252C;--line:#2A2D35;--ink:#ECEDEF;--mute:#A0A3AB;--dim:#8C909A;--mv:#F5B544;--bk:#6FD3BE;--mvbg:#3A2E14;--bkbg:#163430;--red:#FF8A80}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:15px/1.55 'Noto Sans KR',system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--mv)}
+:focus-visible{outline:2px solid var(--mv);outline-offset:2px}
+#app{max-width:760px;margin:0 auto;min-height:100vh;padding-bottom:110px;position:relative}
+.top{padding:calc(28px + env(safe-area-inset-top)) 20px 0;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.top h1{margin:2px 0 0;font-size:26px;font-weight:900;letter-spacing:-.5px;line-height:1.2}
+.sub{margin:0;font-size:13px;color:var(--mute)}
+.bar{padding:calc(16px + env(safe-area-inset-top)) 8px 0;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.bar h1{margin:0;font-size:17px;font-weight:700;text-align:center;flex:1}
+.ib{width:44px;height:44px;border-radius:22px;border:0;background:transparent;display:flex;align-items:center;justify-content:center;flex:none}
+.ib.o{border:1px solid var(--line);background:var(--sf)}
+.tb{height:44px;padding:0 10px;border:0;background:transparent;font-size:15px;font-weight:700;color:var(--mv)}
+.card{margin:16px 20px 0;padding:18px;border-radius:20px;background:var(--sf);border:1px solid #23262D}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.big{margin:4px 0 0;font-size:30px;font-weight:900;line-height:1.1}
+.big small{font-size:14px;font-weight:500;color:var(--mute);margin-left:4px}
+.row-link{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;padding:0 12px;height:44px;border-radius:12px;background:var(--sf2);border:0;font-size:14px;width:100%;text-align:left}
+.chips{margin:16px 20px 0;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chip{height:38px;padding:0 16px;border-radius:19px;font-size:14px;font-weight:500;border:1px solid var(--line);background:transparent;color:#C4C7CE}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+.search{flex:1 1 160px;display:flex;align-items:center;gap:8px;height:38px;padding:0 12px;border-radius:19px;background:var(--sf);border:1px solid var(--line)}
+.search input{flex:1;background:transparent;border:0;outline:none;font-size:16px;height:36px}
+.sec{padding:18px 20px 0;display:flex;justify-content:space-between;align-items:baseline}
+.sec h2{margin:0;font-size:16px;font-weight:700}
+.list{padding:10px 20px 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.grid{padding:12px 20px 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:18px 12px}
+.gi{border:0;background:none;padding:0;text-align:left;display:flex;flex-direction:column;gap:3px;width:100%}
+.gi .poster{width:100%;aspect-ratio:2/3;font-size:13px;padding:8px;border-radius:10px}
+.gi:hover .poster{outline:2px solid var(--line)}
+.gi .t1{font-size:14px;margin-top:5px}
+.pz{min-height:44px;border:1px dashed #3A3D45;border-radius:12px;padding:11px 12px;font-size:14px;color:var(--dim);outline:none;caret-color:transparent}
+.pz:focus{border-color:var(--mv);color:var(--ink)}
+.item{display:flex;gap:14px;padding:10px;border-radius:16px;background:#15171B;border:1px solid transparent;text-align:left;width:100%}
+.item:hover{border-color:var(--line)}
+.ii{flex:1;display:flex;flex-direction:column;gap:2px;justify-content:center}
+.ii p{margin:0}
+.t1{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t2{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--dim)}
+.badge{font-size:11px;font-weight:700;padding:1px 6px;border-radius:6px}
+.badge.movie{background:var(--mvbg);color:var(--mv)}.badge.book{background:var(--bkbg);color:var(--bk)}
+.poster{flex:none;border-radius:8px;overflow:hidden;font-weight:900;line-height:1.25;display:flex;align-items:flex-end;padding:6px;white-space:pre-line;word-break:keep-all;position:relative}
+.poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.stars{display:inline-flex;gap:1px;vertical-align:middle}
+.empty{margin:28px 20px 0;padding:32px 20px;border-radius:20px;border:1px dashed #3A3D45;text-align:center;color:var(--mute)}
+.empty b{display:block;color:var(--ink);font-size:16px;margin-bottom:6px}
+.fab{position:fixed;bottom:100px;right:max(20px,calc(50vw - 360px));width:58px;height:58px;border-radius:29px;border:0;background:var(--mv);color:#1A1300;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 24px rgba(0,0,0,.5);z-index:5}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:#121317;border-top:1px solid #23262D;padding-bottom:env(safe-area-inset-bottom)}
+nav div{max-width:760px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));height:72px}
+nav button{border:0;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;color:var(--dim)}
+nav button.on{color:var(--mv)}
+.seg{margin:12px 20px 0;padding:4px;border-radius:12px;background:var(--sf);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+.seg button{height:40px;border:0;border-radius:9px;background:transparent;color:var(--dim);font-size:14px;font-weight:500}
+.seg button.on{background:#2A2D35;color:var(--ink);font-weight:700}
+.form{padding:16px 20px 0;display:flex;flex-direction:column;gap:16px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+label.l,.l{display:block;margin:0 0 6px;font-size:13px;color:var(--mute)}
+.in{width:100%;height:48px;border-radius:12px;background:var(--sf);border:1px solid var(--line);font-size:16px;padding:0 12px;outline:none}
+textarea.in{height:120px;padding:12px;line-height:1.55;resize:vertical}
+.in:focus{border-color:#4A4D55}
+.rate{display:flex;gap:4px;align-items:center}
+.rate button{width:44px;height:44px;border:0;background:transparent;padding:0;display:flex;align-items:center;justify-content:center}
+.pick{display:flex;gap:14px;align-items:center}
+.btn{height:48px;padding:0 18px;border-radius:14px;border:0;background:var(--sf2);font-size:15px;font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;color:var(--ink)}
+.btn.p{background:var(--mv);color:#1A1300;font-weight:700}
+.btn.bkp{background:var(--bk);color:#062520;font-weight:700}
+.btn.w{width:100%}
+.btn.sm{height:40px;font-size:14px;padding:0 14px}
+.btn.d{color:var(--red)}
+.hero{margin:12px 20px 0;display:flex;gap:18px;align-items:flex-end}
+.hero h2{margin:6px 0 2px;font-size:24px;font-weight:900;line-height:1.25;letter-spacing:-.3px}
+.block{margin:16px 20px 0;padding:16px;border-radius:16px;background:var(--sf)}
+.block h3{margin:0 0 6px;font-size:13px;font-weight:500;color:var(--mute)}
+.block p{margin:0;white-space:pre-wrap;word-break:break-word}
+.quote{font-size:17px;font-weight:700;line-height:1.5}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:13px;padding:5px 10px;border-radius:14px;background:var(--sf2);color:#C4C7CE}
+.acts{margin:18px 20px 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.cv{margin:14px 20px 0;display:flex;justify-content:center}
+.cv canvas{width:100%;max-width:360px;height:auto;border-radius:16px;border:1px solid #23262D;background:#000}
+.foot{margin:16px 20px 0;display:flex;flex-direction:column;gap:10px}
+.note{margin:12px 20px 0;display:flex;gap:10px;font-size:13px;line-height:1.55;color:var(--mute)}
+.pre{margin:14px 20px 0;padding:18px;border-radius:16px;background:var(--sf);border:1px solid #23262D}
+.pre .ttl{margin:0 0 10px;font-size:16px;font-weight:700;line-height:1.45}
+.pre .bd{font-size:14px;line-height:1.75;color:#C4C7CE}
+.pre .bd p{margin:0 0 12px}.pre .bd h4{margin:14px 0 4px;font-size:14px;color:var(--ink)}
+.pre .ht{color:var(--bk);font-size:13px}
+.mrow{display:flex;align-items:center;justify-content:center;gap:6px;margin:10px 20px 0}
+.mrow b{min-width:120px;text-align:center;font-size:15px}
+.bars{display:flex;flex-direction:column;gap:6px}
+.br{display:grid;grid-template-columns:34px minmax(0,1fr) 28px;gap:8px;align-items:center;font-size:12px;color:var(--mute)}
+.bt{height:14px;border-radius:7px;background:#1E2026;display:flex;overflow:hidden}
+.bt i{display:block;height:100%}
+.kv{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #23262D;font-size:14px}
+.kv:last-child{border-bottom:0}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;font-weight:500;z-index:20;max-width:90vw;text-align:center}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:30;padding:20px}
+.modal div{background:var(--sf);border:1px solid var(--line);border-radius:20px;padding:22px;max-width:340px;width:100%}
+.modal p{margin:0 0 16px}
+.modal .g2{gap:8px}
+.status{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--mute)}
+.dot{width:8px;height:8px;border-radius:4px;flex:none}
+.sr{position:absolute;left:-9999px}
+@media(min-width:700px){.top{padding-top:40px}}
+@media(prefers-reduced-motion:no-preference){.item,.btn,.chip{transition:background .15s,border-color .15s}}
+</style>
+</head>
+<body>
+<main id="app"><p style="padding:40px 20px;color:#A0A3AB">기록장을 여는 중…</p></main>
+<input type="file" id="imgIn" accept="image/*" class="sr" tabindex="-1" aria-hidden="true">
+<input type="file" id="jsonIn" accept="application/json,.json" class="sr" tabindex="-1" aria-hidden="true">
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2, '0');
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+const thisMonth = () => today().slice(0, 7);
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const K = { movie: { n: '영화', c: '#F5B544', who: '감독', where: '어떻게 봤나요', ways: ['영화관', 'OTT', 'TV', '기타'], done: '봤어요', want: '보고 싶어요', unit: '편', verb: '본', ink: '#1A1300' },
+            book:  { n: '책',   c: '#6FD3BE', who: '저자', where: '어떻게 읽었나요', ways: ['종이책', '전자책', '오디오북'], done: '읽었어요', want: '읽고 싶어요', unit: '권', verb: '읽은', ink: '#062520' } };
+const PAL = [['#2B3A4A','#BFD4E8'],['#4A2F2A','#F0C9B8'],['#33402C','#D3E6C2'],['#2C3550','#C9D3F5'],['#4A3A22','#F2D9A8'],['#3D2B45','#E2C8F0'],['#24403C','#BDE8DF']];
+const palOf = t => { let h = 2166136261; for (const ch of String(t)) { h ^= ch.codePointAt(0); h = Math.imul(h, 16777619) >>> 0; } return PAL[((h ^ (h >>> 13)) >>> 0) % PAL.length]; };
+const fmtDate = d => d ? d.replace(/-/g, '.') : '';
+const ico = {
+  search: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>',
+  plus: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+  back: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>',
+  x: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  chev: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',
+  chevL: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>',
+  home: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9H4z"/></svg>',
+  mark: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h12v16l-6-4-6 4z"/></svg>',
+  chart: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>',
+  gear: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>',
+  info: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex:none;margin-top:3px"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>',
+  img: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 17l-5-5-9 8"/></svg>'
+};
+const starSvg = (on, size, col) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="${on ? col : 'none'}" stroke="${on ? col : '#4A4D55'}" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>`;
+const starsRow = (r, size = 13) => r ? `<span class="stars" role="img" aria-label="별점 ${r}점">${[1,2,3,4,5].map(n => starSvg(n <= r, size, '#F5B544')).join('')}</span>` : '';
+
+/* ---------- storage: this device (IndexedDB, localStorage fallback) ---------- */
+const LK = 'reclog.v1';
+const S = { items: [], ready: false, noIdb: false };
+const readLocal = () => { try { return JSON.parse(localStorage.getItem(LK) || '[]'); } catch { return []; } };
+const writeLocal = () => { try { localStorage.setItem(LK, JSON.stringify(S.items)); } catch { toast('저장 공간이 부족해요. 백업 후 정리해 주세요'); } };
+let idb = null;
+const openDB = () => new Promise((res, rej) => { const r = indexedDB.open('reclog', 1); r.onupgradeneeded = () => r.result.createObjectStore('items', { keyPath: 'id' }); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+const tx = (mode, fn) => new Promise((res, rej) => { const t = idb.transaction('items', mode); const req = fn(t.objectStore('items')); t.oncomplete = () => res(req && req.result); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error); });
+async function put(rec) {
+  const i = S.items.findIndex(x => x.id === rec.id);
+  if (i >= 0) S.items[i] = rec; else S.items.push(rec);
+  if (S.noIdb) return writeLocal();
+  try { await tx('readwrite', st => st.put(rec)); } catch (e) { toast('저장하지 못했어요. 다시 해 주세요'); throw e; }
+}
+async function del(id) {
+  S.items = S.items.filter(x => x.id !== id);
+  if (S.noIdb) return writeLocal();
+  try { await tx('readwrite', st => st.delete(id)); } catch { toast('삭제하지 못했어요'); }
+}
+async function connect() {
+  try {
+    idb = await openDB();
+    S.items = (await tx('readonly', st => st.getAll())) || [];
+    const old = readLocal().filter(r => r && r.id && !S.items.some(x => x.id === r.id));
+    for (const r of old) { await tx('readwrite', st => st.put(r)); S.items.push(r); }
+    if (old.length) try { localStorage.removeItem(LK); } catch {}
+  } catch { S.noIdb = true; S.items = readLocal(); }
+  S.ready = true; render();
+  try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch {}
+}
+
+/* ---------- state & render ---------- */
+const V = { view: 'home', tab: 'all', q: '', id: null, draft: null, back: 'home', cardMode: 'story', cardSrc: null, blogStyle: 'review', month: thisMonth(), year: new Date().getFullYear(), confirm: null };
+const byId = id => S.items.find(x => x.id === id);
+const sorted = arr => arr.slice().sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.updatedAt || 0) - (a.updatedAt || 0));
+const done = () => S.items.filter(x => x.status !== 'want');
+const app = $('#app');
+
+function posterHtml(r, w, h, fs) {
+  const [bg, fg] = palOf(r.title);
+  const style = `width:${w}px;height:${h}px;background:${bg};color:${fg};font-size:${fs}px`;
+  return `<div class="poster" style="${style}" aria-hidden="true">${r.poster ? `<img src="${esc(r.poster)}" alt="">` : esc(r.title)}</div>`;
+}
+function itemHtml(r) {
+  const k = K[r.kind];
+  const meta = r.status === 'want' ? (r.creator ? esc(r.creator) : '') : fmtDate(r.date).slice(2);
+  return `<button class="item" data-act="open" data-id="${esc(r.id)}">
+    ${posterHtml(r, 52, 74, 11)}
+    <span class="ii">
+      <span class="meta"><span class="badge ${r.kind}">${k.n}</span>${meta}</span>
+      <span class="t1">${esc(r.title)}</span>
+      ${r.status === 'want' ? '' : starsRow(r.rating)}
+      ${r.line ? `<span class="t2">${esc(r.line)}</span>` : ''}
+    </span></button>`;
+}
+function gridHtml(r) {
+  return `<button class="gi" data-act="open" data-id="${esc(r.id)}" aria-label="${esc(r.title)}">
+    ${posterHtml(r, 0, 0, 13).replace('width:0px;height:0px;', '')}
+    <span class="t1">${esc(r.title)}</span>
+    <span class="meta"><span class="badge ${r.kind}">${K[r.kind].n}</span>${fmtDate(r.date)}</span>
+    ${r.rating ? starsRow(r.rating, 13) : '<span class="sub" style="font-size:12px">별점 없음</span>'}</button>`;
+}
+function navHtml() {
+  const tabs = [['home', '기록장', ico.home], ['want', '보고 싶은', ico.mark], ['stats', '통계', ico.chart], ['settings', '설정', ico.gear]];
+  return `<nav aria-label="메뉴"><div>${tabs.map(([v, n, i]) => `<button class="${V.view === v ? 'on' : ''}" data-act="go" data-v="${v}" ${V.view === v ? 'aria-current="page"' : ''}>${i}${n}</button>`).join('')}</div></nav>`;
+}
+function filterChips() {
+  return [['all', '전체'], ['movie', '영화'], ['book', '책']].map(([id, n]) => `<button class="chip ${V.tab === id ? 'on' : ''}" data-act="tab" data-t="${id}" aria-pressed="${V.tab === id}">${n}</button>`).join('');
+}
+function matches(r) {
+  if (V.tab !== 'all' && r.kind !== V.tab) return false;
+  const q = V.q.trim().toLowerCase();
+  if (!q) return true;
+  return [r.title, r.creator, r.publisher, r.line, r.note, (r.tags || []).join(' ')].join(' ').toLowerCase().includes(q);
+}
+
+function vHome() {
+  const y = String(new Date().getFullYear());
+  const yr = done().filter(r => (r.date || '').startsWith(y));
+  const mv = yr.filter(r => r.kind === 'movie').length, bk = yr.filter(r => r.kind === 'book').length;
+  const m = new Date().getMonth() + 1;
+  return `<div class="top"><div><p class="sub">${y}년 ${m}월</p><h1>내 기록장</h1></div></div>
+  <div class="card stats">
+    <div><p class="sub">올해 본 영화</p><p class="big" style="color:var(--mv)">${mv}<small>편</small></p></div>
+    <div><p class="sub">올해 읽은 책</p><p class="big" style="color:var(--bk)">${bk}<small>권</small></p></div>
+    <button class="row-link" data-act="monthCard"><span>${m}월 결산 카드 만들기</span>${ico.chev}</button>
+  </div>
+  <div class="chips">${filterChips()}
+    <label class="search"><span class="sr">검색</span>${ico.search}<input id="q" type="search" placeholder="제목, 태그, 감상 검색" value="${esc(V.q)}"></label>
+  </div>
+  <div id="res">${homeResults()}</div>
+  <button class="fab" data-act="new" aria-label="새 기록 추가">${ico.plus}</button>${navHtml()}`;
+}
+function homeResults() {
+  const list = sorted(done().filter(matches));
+  return `<div class="sec"><h2>${V.q ? '검색 결과' : '최근 기록'}</h2><span class="sub">${list.length}개 · 최신순</span></div>
+  ${list.length ? `<div class="grid">${list.map(gridHtml).join('')}</div>` :
+    `<div class="empty"><b>${S.items.length ? '맞는 기록이 없어요' : '첫 기록을 남겨 보세요'}</b>${S.items.length ? '다른 검색어나 분류를 골라 보세요.' : '오른쪽 아래 + 버튼으로 최근 본 영화나 읽은 책을 적어 보세요.'}</div>`}`;
+}
+function vWant() {
+  const list = sorted(S.items.filter(r => r.status === 'want' && (V.tab === 'all' || r.kind === V.tab)));
+  return `<div class="top"><div><p class="sub">언젠가 볼 것들</p><h1>보고 싶은</h1></div></div>
+  <div class="chips">${filterChips()}</div>
+  ${list.length ? `<div class="list" style="padding-top:16px">${list.map(itemHtml).join('')}</div>` :
+    `<div class="empty"><b>아직 비어 있어요</b>기록하기에서 '보고 싶어요'를 고르면 여기에 모여요.</div>`}
+  <button class="fab" data-act="new" data-want="1" aria-label="보고 싶은 것 추가">${ico.plus}</button>${navHtml()}`;
+}
+
+const q = t => encodeURIComponent(t);
+const SITES = {
+  movie: [['네이버', t => 'https://search.naver.com/search.naver?query=' + q('영화 ' + t)], ['왓챠피디아', t => 'https://pedia.watcha.com/ko-KR/search?query=' + q(t)], ['다음', t => 'https://search.daum.net/search?q=' + q('영화 ' + t)], ['IMDb', t => 'https://www.imdb.com/find/?q=' + q(t)]],
+  book: [['네이버 책', t => 'https://search.shopping.naver.com/book/search?query=' + q(t)], ['교보문고', t => 'https://search.kyobobook.co.kr/search?keyword=' + q(t)], ['알라딘', t => 'https://www.aladin.co.kr/search/wsearchresult.aspx?SearchTarget=Book&SearchWord=' + q(t)], ['YES24', t => 'https://www.yes24.com/Product/Search?domain=BOOK&query=' + q(t)]]
+};
+const siteLinks = (kind, title) => SITES[kind].map(([n, f]) => `<a class="chip" style="display:inline-flex;align-items:center;text-decoration:none;height:34px;font-size:13px" href="${esc(f(title))}" target="_blank" rel="noopener">${n}</a>`).join('');
+const sitesFor = (kind, t) => t ? siteLinks(kind, t) : '<span class="sub">· 제목을 먼저 적어 주세요</span>';
+const safeUrl = u => /^https:\/\//i.test(String(u || '')) ? String(u) : '';
+const lookupHtml = d => `<div id="lookup">${lookupInner(d)}</div>`;
+function paintLookup() { const el = $('#lookup'); if (el && V.draft) el.innerHTML = lookupInner(V.draft); }
+function lookupInner(d) {
+  const L = V.lookup || {};
+  const t = (d.title || '').trim();
+  const btn = `<button type="button" class="btn sm" data-act="lookup" ${L.state === 'loading' ? 'disabled' : ''} style="background:${K[d.kind].c};color:${K[d.kind].ink};font-weight:700">${L.state === 'loading' ? '찾는 중…' : L.state ? '다시 찾기' : '정보 찾기'}</button>`;
+  let res = '';
+  if (L.state === 'loading') res = `<p class="sub">「${esc(L.title)}」 ${d.kind === 'movie' ? '영화' : '책'} 정보를 찾고 있어요…</p>`;
+  else if (!L.state && !t) res = `<p class="sub">제목을 적으면 ${d.kind === 'movie' ? '포스터와 영화' : '표지와 책'} 정보를 자동으로 찾아요.</p>`;
+  else if (L.state === 'error') res = `<p class="sub" style="color:var(--red)">${esc(L.msg)}</p>`;
+  else if (L.state === 'done') res = L.items.length ? `<p class="sub">맞는 걸 누르면 ${d.kind === 'movie' ? '포스터' : '표지'}와 정보가 채워져요</p>
+    <div style="display:flex;flex-direction:column;gap:8px">${L.items.map((it, i) => `<button type="button" class="item" data-act="fill" data-i="${i}" style="background:var(--sf)">
+      <span class="poster" style="width:46px;height:66px;background:#22252C">${it.image ? `<img src="${esc(it.image)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}</span>
+      <span class="ii">
+      <span class="t1">${esc(it.title)}${it.original && it.original !== it.title ? ` <span class="sub" style="font-weight:400">${esc(it.original)}</span>` : ''}</span>
+      ${it.publisher ? `<span style="font-size:13px;font-weight:700;color:var(--bk)">${esc(it.publisher)}${it.translator ? ` <span class="sub" style="font-weight:400">· ${esc(it.translator)} 옮김</span>` : ''}</span>` : ''}
+      <span class="t2">${esc([it.creator, it.year].filter(Boolean).join(' · '))}</span>
+      ${it.extra ? `<span class="t2">${esc(it.extra)}</span>` : ''}</span></button>`).join('')}</div>` : `<p class="sub">찾은 ${d.kind === 'movie' ? '영화' : '책'}가 없어요. 제목을 조금 바꾸거나 아래 사이트에서 확인해 주세요.</p>`;
+  return `<div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">${btn}<span class="sub">사이트에서 확인</span><span id="sites" style="display:contents">${sitesFor(d.kind, t)}</span></div>
+    ${res ? `<div style="margin-top:10px;display:flex;flex-direction:column;gap:8px">${res}</div>` : ''}</div>`;
+}
+const KAKAO_KEY = '3a12ced7c332438d607351c6a99a1ffa';
+const getJSON = (u, o) => fetch(u, o).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+const proxied = (u, w = 480) => 'https://wsrv.nl/?w=' + w + '&output=jpg&q=82&url=' + encodeURIComponent(u);
+async function searchMovie(title) {
+  const api = 'https://ko.wikipedia.org/w/api.php?action=query&format=json&origin=*';
+  const sr = await getJSON(api + '&generator=search&gsrlimit=10&gsrsearch=' + q(title + ' 영화') + '&prop=pageimages|pageprops&piprop=thumbnail&pithumbsize=600&pilicense=any');
+  const pages = Object.values((sr.query || {}).pages || {}).sort((a, b) => a.index - b.index).filter(p => p.pageprops && p.pageprops.wikibase_item);
+  if (!pages.length) return [];
+  const wd = 'https://www.wikidata.org/w/api.php?action=wbgetentities&format=json&origin=*';
+  const ents = (await getJSON(wd + '&props=claims|sitelinks|labels&languages=ko|en&sitefilter=enwiki&ids=' + pages.map(p => p.pageprops.wikibase_item).join('|'))).entities || {};
+  const val = (e, P) => ((e.claims || {})[P] || []).map(c => c.mainsnak && c.mainsnak.datavalue && c.mainsnak.datavalue.value).filter(Boolean);
+  const films = pages.map(p => ({ p, e: ents[p.pageprops.wikibase_item] })).filter(x => x.e && val(x.e, 'P57').length && val(x.e, 'P577').length).slice(0, 5);
+  if (!films.length) return [];
+  const ids = new Set();
+  films.forEach(({ e }) => { val(e, 'P57').slice(0, 2).forEach(v => ids.add(v.id)); val(e, 'P161').slice(0, 3).forEach(v => ids.add(v.id)); val(e, 'P136').slice(0, 3).forEach(v => ids.add(v.id)); });
+  let labs = {};
+  if (ids.size) labs = (await getJSON(wd + '&props=labels&languages=ko|en&ids=' + [...ids].slice(0, 50).join('|'))).entities || {};
+  const lab = id => { const l = labs[id] && labs[id].labels; return l ? (l.ko || l.en || {}).value || '' : ''; };
+  const need = films.filter(f => !f.p.thumbnail && f.e.sitelinks && f.e.sitelinks.enwiki).map(f => f.e.sitelinks.enwiki.title);
+  let enThumb = {};
+  if (need.length) {
+    try { const en = await getJSON('https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&prop=pageimages&piprop=thumbnail&pithumbsize=600&pilicense=any&titles=' + need.map(q).join('|'));
+      Object.values((en.query || {}).pages || {}).forEach(p => { if (p.thumbnail) enThumb[p.title] = p.thumbnail.source; }); } catch {}
+  }
+  return films.map(({ p, e }) => {
+    const years = val(e, 'P577').map(v => String(v.time || '').slice(1, 5)).filter(Boolean).sort();
+    const dur = val(e, 'P2047').map(v => parseInt(String(v.amount), 10)).find(n => n > 0);
+    const cast = val(e, 'P161').slice(0, 3).map(v => lab(v.id)).filter(Boolean);
+    const en = e.sitelinks && e.sitelinks.enwiki ? e.sitelinks.enwiki.title : '';
+    return { title: p.title.replace(/\s*\([^)]*\)\s*$/, ''), original: ((e.labels || {}).en || {}).value || '', creator: val(e, 'P57').slice(0, 2).map(v => lab(v.id)).filter(Boolean).join(', '),
+      year: years[0] || '', extra: [cast.join(', '), dur ? dur + '분' : ''].filter(Boolean).join(' · '),
+      genres: val(e, 'P136').slice(0, 3).map(v => lab(v.id).replace(/\s*영화$/, '').replace(/\s/g, '')).filter(g => g && g.length <= 10),
+      image: (p.thumbnail && p.thumbnail.source) || (en && enThumb[en]) || '', url: 'https://ko.wikipedia.org/wiki/' + encodeURIComponent(p.title.replace(/ /g, '_')) };
+  });
+}
+async function searchBook(title) {
+  const r = await getJSON('https://dapi.kakao.com/v3/search/book?size=10&query=' + q(title), { headers: { Authorization: 'KakaoAK ' + KAKAO_KEY } });
+  const seen = new Set(); const out = [];
+  for (const d of r.documents || []) {
+    const key = d.title + '|' + d.publisher; if (seen.has(key)) continue; seen.add(key);
+    let img = ''; try { img = d.thumbnail ? decodeURIComponent(new URL(d.thumbnail).searchParams.get('fname') || '') || d.thumbnail : ''; } catch { img = d.thumbnail || ''; }
+    out.push({ title: d.title, original: '', creator: (d.authors || []).join(', '), publisher: d.publisher || '', translator: (d.translators || []).join(', '),
+      year: String(d.datetime || '').slice(0, 4), extra: d.status && d.status !== '정상판매' ? d.status : '', genres: [],
+      image: img ? img.replace(/^http:/, 'https:') : '', thumb: d.thumbnail ? d.thumbnail.replace(/^http:/, 'https:') : '', url: safeUrl(d.url) });
+    if (out.length >= 6) break;
+  }
+  return out;
+}
+async function runLookup() {
+  syncDraft(); const d = V.draft; const title = (d.title || '').trim();
+  if (!title) { toast('제목을 먼저 적어 주세요'); return; }
+  const kind = d.kind, key = kind + ':' + title;
+  V.lastLookup = key; V.lookup = { state: 'loading', title }; paintLookup();
+  try {
+    const items = kind === 'movie' ? await searchMovie(title) : await searchBook(title);
+    if (V.draft !== d || V.lastLookup !== key) return;
+    if (kind === 'book') items.forEach(it => { it.image = it.thumb || it.image; it.full = it.image; });
+    V.lookup = { state: 'done', items, title };
+  } catch (e) {
+    if (V.draft !== d || V.lastLookup !== key) return;
+    V.lookup = { state: 'error', msg: navigator.onLine === false ? '인터넷에 연결되어 있지 않아요.' : '정보를 가져오지 못했어요. 잠시 후 다시 눌러 주세요.' };
+  }
+  if (V.view === 'edit') paintLookup();
+}
+async function fetchPoster(url) {
+  for (const u of [proxied(url), url]) {
+    try { const r = await fetch(u); if (!r.ok) continue; const b = await r.blob(); if (!b.type.startsWith('image/') || b.size < 500) continue; return await resizeImage(b); } catch {}
+  }
+  return '';
+}
+let autoT;
+function maybeAuto(delay = 900) {
+  clearTimeout(autoT);
+  autoT = setTimeout(() => {
+    if (V.view !== 'edit' || !V.draft || byId(V.draft.id)) return;
+    const el = $('#title'); const t = el ? el.value.trim() : '';
+    if (t.length < 2 || V.lastLookup === V.draft.kind + ':' + t) return;
+    runLookup();
+  }, delay);
+}
+
+function vEdit() {
+  const d = V.draft, k = K[d.kind];
+  const isNew = !byId(d.id);
+  return `<div class="bar"><button class="ib" data-act="cancel" aria-label="닫기">${ico.x}</button><h1>${isNew ? '새 기록' : '기록 수정'}</h1><button class="tb" data-act="save" style="color:${k.c}">저장</button></div>
+  <div class="seg" role="group" aria-label="분류">${['movie', 'book'].map(id => `<button class="${d.kind === id ? 'on' : ''}" data-act="kind" data-k="${id}" aria-pressed="${d.kind === id}">${K[id].n}</button>`).join('')}</div>
+  <div class="seg" role="group" aria-label="상태" style="margin-top:8px">${['done', 'want'].map(id => `<button class="${d.status === id ? 'on' : ''}" data-act="status" data-s="${id}" aria-pressed="${d.status === id}">${k[id]}</button>`).join('')}</div>
+  <form class="form" id="f" autocomplete="off">
+    <div class="pick">
+      <button type="button" data-act="img" aria-label="${d.kind === 'movie' ? '포스터' : '표지'} 사진 고르기" style="padding:0;border:1px dashed #3A3D45;border-radius:10px;background:transparent;width:78px;height:112px;display:flex;align-items:center;justify-content:center;overflow:hidden;flex:none;color:var(--dim);position:relative">${d.poster ? `<img src="${esc(d.poster)}" alt="" style="width:100%;height:100%;object-fit:cover">` : d.posterLoading ? '<span style="font-size:12px">불러오는 중</span>' : ico.img}</button>
+      <div style="flex:1"><label class="l" for="title">제목</label><input class="in" id="title" name="title" required value="${esc(d.title)}" placeholder="${d.kind === 'movie' ? '헤어질 결심' : '파친코'}">
+      <p class="sub" style="margin-top:6px">${d.kind === 'movie' ? '포스터' : '표지'} 사진을 넣으면 카드에도 나와요${d.poster ? ' · <button type="button" data-act="rmimg" style="border:0;background:none;color:var(--red);padding:0;font-size:13px">사진 빼기</button>' : ''}</p></div>
+    </div>
+    ${d.poster || d.posterLoading || !d.imgHint ? '' : `<div><div id="pz" class="pz" contenteditable="true" role="textbox" aria-label="${d.kind === 'movie' ? '포스터' : '표지'} 이미지 붙여넣기">여기를 누르고 복사한 ${d.kind === 'movie' ? '포스터' : '표지'} 이미지를 붙여넣기${d.imgHint ? '' : ' (사진 칸을 누르면 앨범에서 골라요)'}</div>
+      <p class="sub" style="margin-top:6px"><a href="${esc(d.imgHint)}" target="_blank" rel="noopener">찾은 ${d.kind === 'movie' ? '포스터' : '표지'} 열기</a> → 이미지를 복사해 위 칸에 붙여넣거나, 저장한 뒤 사진 칸에서 골라 주세요.</p></div>`}
+    ${lookupHtml(d)}
+    <div class="g2">
+      <div><label class="l" for="creator">${k.who}</label><input class="in" id="creator" name="creator" value="${esc(d.creator)}"></div>
+      <div><label class="l" for="year">${d.kind === 'movie' ? '개봉 연도' : '출간 연도'}</label><input class="in" id="year" name="year" inputmode="numeric" value="${esc(d.year)}"></div>
+    </div>
+    ${d.kind === 'book' ? `<div class="g2"><div><label class="l" for="publisher">출판사</label><input class="in" id="publisher" name="publisher" value="${esc(d.publisher)}"></div><div><label class="l" for="extra">판본 · 쪽수</label><input class="in" id="extra" name="extra" value="${esc(d.extra)}"></div></div>` :
+    `<div><label class="l" for="extra">출연 · 상영시간</label><input class="in" id="extra" name="extra" value="${esc(d.extra)}"></div>`}
+    ${d.status === 'done' ? `
+    <div class="g2">
+      <div><label class="l" for="date">${d.kind === 'movie' ? '본 날짜' : '다 읽은 날'}</label><input class="in" id="date" name="date" type="date" value="${esc(d.date)}"></div>
+    </div>
+    <div><span class="l">${k.where}</span><div class="chips" role="group" aria-label="${k.where}" style="margin:0">${[...k.ways, ...(d.where && !k.ways.includes(d.where) ? [d.where] : [])].map(w => `<button type="button" class="chip ${d.where === w ? 'on' : ''}" data-act="way" data-w="${esc(w)}" aria-pressed="${d.where === w}">${esc(w)}</button>`).join('')}</div></div>
+    <div><span class="l">별점</span><div class="rate" role="group" aria-label="별점">${[1,2,3,4,5].map(n => `<button type="button" data-act="rate" data-n="${n}" aria-label="${n}점" aria-pressed="${n <= d.rating}">${starSvg(n <= d.rating, 34, '#F5B544')}</button>`).join('')}</div></div>
+    <div><label class="l" for="line">한줄평</label><input class="in" id="line" name="line" value="${esc(d.line)}" maxlength="80" placeholder="한 문장으로 남긴다면?"></div>
+    ${d.kind === 'book' ? `<div><label class="l" for="quote">기억에 남는 문장</label><textarea class="in" id="quote" name="quote" style="height:84px">${esc(d.quote)}</textarea></div>` : ''}
+    <div><label class="l" for="note">감상 노트</label><textarea class="in" id="note" name="note" placeholder="장면, 대사, 떠오른 생각을 자유롭게 적어보세요">${esc(d.note)}</textarea></div>` :
+    `<div><label class="l" for="note">메모</label><textarea class="in" id="note" name="note" style="height:84px" placeholder="누가 추천했는지, 왜 보고 싶은지">${esc(d.note)}</textarea></div>`}
+    <div><label class="l" for="tags">태그</label><input class="in" id="tags" name="tags" value="${esc((d.tags || []).map(t => '#' + t).join(' '))}" placeholder="#로맨스 #미스터리"></div>
+    <button class="btn w" type="submit" style="background:${k.c};color:${k.ink};font-weight:700">저장하기</button>
+  </form>`;
+}
+
+function vDetail() {
+  const r = byId(V.id);
+  if (!r) { V.view = 'home'; return vHome(); }
+  const k = K[r.kind];
+  const info = [r.creator, r.publisher, r.year, r.status === 'done' ? r.where : ''].filter(Boolean).map(esc).join(' · ');
+  const src = safeUrl(r.link);
+  return `<div class="bar"><button class="ib" data-act="go" data-v="${V.back}" aria-label="뒤로">${ico.back}</button><h1></h1><button class="tb" data-act="edit" style="color:${k.c}">수정</button></div>
+  <div class="hero">${posterHtml(r, 120, 172, 18)}
+    <div style="padding-bottom:4px"><span class="badge ${r.kind}">${k.n}${r.status === 'want' ? ' · ' + k.want : ''}</span>
+      <h2>${esc(r.title)}</h2>
+      ${info ? `<p class="sub">${info}</p>` : ''}
+      ${r.extra ? `<p class="sub">${esc(r.extra)}</p>` : ''}
+      ${r.status === 'done' ? `<p class="sub" style="margin-top:6px">${fmtDate(r.date)}</p><div style="margin-top:6px">${starsRow(r.rating, 18)}</div>` : ''}
+    </div></div>
+  <div class="chips" style="margin-top:14px"><span class="sub">사이트에서 보기</span>${siteLinks(r.kind, r.title)}${src ? `<a class="chip" style="display:inline-flex;align-items:center;text-decoration:none;height:34px;font-size:13px" href="${esc(src)}" target="_blank" rel="noopener">찾은 출처</a>` : ''}</div>
+  ${r.line ? `<div class="block"><h3>한줄평</h3><p class="quote">“${esc(r.line)}”</p></div>` : ''}
+  ${r.quote ? `<div class="block"><h3>기억에 남는 문장</h3><p>${esc(r.quote)}</p></div>` : ''}
+  ${r.note ? `<div class="block"><h3>${r.status === 'want' ? '메모' : '감상 노트'}</h3><p>${esc(r.note)}</p></div>` : ''}
+  ${(r.tags || []).length ? `<div class="block"><div class="tags">${r.tags.map(t => `<span class="tag"># ${esc(t)}</span>`).join('')}</div></div>` : ''}
+  ${r.status === 'done' ? `<div class="acts">
+    <button class="btn" data-act="card" style="background:${k.c};color:${k.ink};font-weight:700">인스타 카드 만들기</button>
+    <button class="btn" data-act="blog">블로그 글 만들기</button></div>` :
+    `<div class="acts"><button class="btn" data-act="finish" style="grid-column:1/-1;background:${k.c};color:${k.ink};font-weight:700">다 ${r.kind === 'movie' ? '봤어요' : '읽었어요'}, 기록하기</button></div>`}
+  <div style="margin:20px 20px 0;text-align:center"><button class="btn d sm" data-act="askDel" style="background:transparent">기록 삭제</button></div>`;
+}
+
+/* ---------- Instagram card ---------- */
+const imgCache = new Map();
+const loadImg = src => { if (!src) return Promise.resolve(null); if (imgCache.has(src)) return imgCache.get(src);
+  const p = new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; }); imgCache.set(src, p); return p; };
+function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+function wrap(c, text, maxW, maxLines) {
+  const out = []; let line = '';
+  for (const para of String(text).split('\n')) {
+    line = '';
+    for (const ch of para) {
+      const t = line + ch;
+      if (c.measureText(t).width > maxW && line) {
+        const sp = line.lastIndexOf(' ');
+        if (sp > 0 && ch !== ' ') { out.push(line.slice(0, sp)); line = line.slice(sp + 1) + ch; }
+        else { out.push(line); line = ch === ' ' ? '' : ch; }
+      } else line = t;
+    }
+    out.push(line);
+  }
+  if (out.length > maxLines) { const l = out.slice(0, maxLines); let last = l[maxLines - 1]; while (last && c.measureText(last + '…').width > maxW) last = last.slice(0, -1); l[maxLines - 1] = last + '…'; return l; }
+  return out;
+}
+function star(c, cx, cy, R, on, col) {
+  c.beginPath();
+  for (let i = 0; i < 10; i++) { const r = i % 2 ? R * 0.45 : R, a = -Math.PI / 2 + i * Math.PI / 5; c.lineTo(cx + r * Math.cos(a), cy + r * Math.sin(a)); }
+  c.closePath(); c.lineJoin = 'round';
+  if (on) { c.fillStyle = col; c.fill(); } else { c.strokeStyle = '#4A4D55'; c.lineWidth = R * 0.12; c.stroke(); }
+}
+async function drawPoster(c, r, x, y, w, h, rad) {
+  c.save(); rr(c, x, y, w, h, rad); c.clip();
+  const img = await loadImg(r.poster);
+  if (img) { const s = Math.max(w / img.width, h / img.height); const iw = img.width * s, ih = img.height * s; c.drawImage(img, x + (w - iw) / 2, y + (h - ih) / 2, iw, ih); }
+  else {
+    const [bg, fg] = palOf(r.title); c.fillStyle = bg; c.fillRect(x, y, w, h);
+    const fs = Math.round(w * 0.13); c.font = `900 ${fs}px 'Noto Sans KR'`; c.fillStyle = fg; c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+    const lines = wrap(c, r.title, w - fs * 1.2, 4); lines.forEach((l, i) => c.fillText(l, x + fs * 0.6, y + h - fs * 0.6 - (lines.length - 1 - i) * fs * 1.25));
+  }
+  c.restore();
+}
+const FONT = "'Noto Sans KR'";
+async function fontsReady() { try { await Promise.all([document.fonts.load(`900 60px ${FONT}`, '가'), document.fonts.load(`500 40px ${FONT}`, '가'), document.fonts.load(`700 40px ${FONT}`, '가')]); } catch {} }
+async function drawRecordCard(cv, r, mode) {
+  const W = 1080, H = mode === 'story' ? 1920 : 1350; cv.width = W; cv.height = H;
+  const c = cv.getContext('2d'); const k = K[r.kind]; await fontsReady();
+  c.fillStyle = '#0E0F12'; c.fillRect(0, 0, W, H);
+  const [bg] = palOf(r.title); const g = c.createRadialGradient(W / 2, H * 0.3, 50, W / 2, H * 0.3, H * 0.7); g.addColorStop(0, bg + 'cc'); g.addColorStop(1, '#0E0F1200'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+  c.textBaseline = 'alphabetic';
+  const top = mode === 'story' ? 170 : 110;
+  c.font = `700 34px ${FONT}`; c.fillStyle = k.c; c.textAlign = 'center';
+  c.fillText(`${k.n} 기록 · ${fmtDate(r.date)}`, W / 2, top);
+  let y;
+  if (mode === 'story') {
+    const pw = 600, ph = 860; await drawPoster(c, r, (W - pw) / 2, top + 60, pw, ph, 28); y = top + 60 + ph + 110;
+  } else {
+    const pw = 400, ph = 572; await drawPoster(c, r, (W - pw) / 2, top + 44, pw, ph, 22); y = top + 44 + ph + 92;
+  }
+  c.fillStyle = '#ECEDEF'; c.font = `900 ${mode === 'story' ? 76 : 64}px ${FONT}`;
+  const tl = wrap(c, r.title, W - 180, 2); tl.forEach(l => { c.fillText(l, W / 2, y); y += mode === 'story' ? 92 : 78; });
+  const meta = [r.creator, r.publisher, r.year].filter(Boolean).join(' · ');
+  if (meta) { c.font = `500 34px ${FONT}`; c.fillStyle = '#A0A3AB'; c.fillText(meta, W / 2, y - 18); y += 40; }
+  if (r.rating) { const R = mode === 'story' ? 30 : 26, gap = R * 2.5; const sx = W / 2 - gap * 2; for (let i = 0; i < 5; i++) star(c, sx + i * gap, y + R / 2, R, i < r.rating, '#F5B544'); y += R * 2 + 70; }
+  const say = r.line || r.quote;
+  if (say) { c.font = `500 ${mode === 'story' ? 46 : 40}px ${FONT}`; c.fillStyle = '#ECEDEF'; const ll = wrap(c, '“' + say + '”', W - 200, mode === 'story' ? 3 : 2); ll.forEach(l => { c.fillText(l, W / 2, y); y += mode === 'story' ? 66 : 58; }); }
+  c.font = `700 28px ${FONT}`; c.fillStyle = '#6B6F78'; c.fillText('내 기록장', W / 2, H - (mode === 'story' ? 120 : 64));
+}
+async function drawMonthCard(cv, ym, mode) {
+  const W = 1080, H = mode === 'story' ? 1920 : 1350; cv.width = W; cv.height = H;
+  const c = cv.getContext('2d'); await fontsReady();
+  const items = sorted(done().filter(r => (r.date || '').startsWith(ym))).reverse();
+  const mv = items.filter(r => r.kind === 'movie').length, bk = items.length - mv;
+  c.fillStyle = '#0E0F12'; c.fillRect(0, 0, W, H);
+  const [yy, mm] = ym.split('-');
+  c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+  const top = mode === 'story' ? 200 : 130;
+  c.font = `500 36px ${FONT}`; c.fillStyle = '#A0A3AB'; c.fillText(`${yy}년 ${+mm}월 결산`, 90, top);
+  c.font = `900 ${mode === 'story' ? 92 : 78}px ${FONT}`; c.fillStyle = '#ECEDEF'; c.fillText('이번 달 기록', 90, top + (mode === 'story' ? 110 : 94));
+  let x = 90; const cy = top + (mode === 'story' ? 190 : 165);
+  c.font = `700 40px ${FONT}`;
+  for (const [t, col] of [[`영화 ${mv}편`, '#F5B544'], [`책 ${bk}권`, '#6FD3BE']]) { c.fillStyle = col; c.fillText(t, x, cy); x += c.measureText(t).width + 44; }
+  const avg = items.filter(r => r.rating).reduce((s, r, _, a) => s + r.rating / a.length, 0);
+  if (avg) { c.fillStyle = '#A0A3AB'; c.font = `500 34px ${FONT}`; c.fillText(`평균 별점 ${avg.toFixed(1)}`, x, cy); }
+  const cols = 3, gap = 36, cw = (W - 180 - gap * (cols - 1)) / cols, ch = cw * 1.43;
+  const rows = mode === 'story' ? 3 : 2; const max = cols * rows;
+  const gy = cy + 70; const shown = items.slice(0, max);
+  if (!shown.length) { c.fillStyle = '#6B6F78'; c.font = `500 40px ${FONT}`; c.fillText('이 달에는 아직 기록이 없어요', 90, gy + 80); }
+  for (let i = 0; i < shown.length; i++) {
+    const r = shown[i], px = 90 + (i % cols) * (cw + gap), py = gy + Math.floor(i / cols) * (ch + (mode === 'story' ? 120 : 96));
+    await drawPoster(c, r, px, py, cw, ch, 18);
+    c.fillStyle = K[r.kind].c; c.fillRect(px, py + ch + 18, 28, 6);
+    c.font = `700 30px ${FONT}`; c.fillStyle = '#ECEDEF'; c.fillText(wrap(c, r.title, cw, 1)[0], px, py + ch + 62);
+    if (r.rating) for (let s = 0; s < 5; s++) star(c, px + 12 + s * 30, py + ch + 88, 11, s < r.rating, '#F5B544');
+  }
+  if (items.length > max) { c.font = `500 32px ${FONT}`; c.fillStyle = '#A0A3AB'; c.fillText(`외 ${items.length - max}개`, 90, H - (mode === 'story' ? 190 : 120)); }
+  c.textAlign = 'center'; c.font = `700 28px ${FONT}`; c.fillStyle = '#6B6F78'; c.fillText('내 기록장', W / 2, H - (mode === 'story' ? 120 : 64));
+}
+function vCard() {
+  const src = V.cardSrc; const isMonth = src.type === 'month';
+  const [yy, mm] = (isMonth ? src.ym : '').split('-');
+  return `<div class="bar"><button class="ib" data-act="go" data-v="${isMonth ? 'home' : 'detail'}" aria-label="뒤로">${ico.back}</button><h1>${isMonth ? '월말 결산 카드' : '인스타 공유 카드'}</h1><span class="ib"></span></div>
+  ${isMonth ? `<div class="mrow"><button class="ib o" data-act="mon" data-d="-1" aria-label="이전 달">${ico.chevL}</button><b>${yy}년 ${+mm}월</b><button class="ib o" data-act="mon" data-d="1" aria-label="다음 달">${ico.chev}</button></div>` : ''}
+  <div class="seg" role="group" aria-label="카드 크기">${[['story', '스토리 9:16'], ['feed', '피드 4:5']].map(([id, n]) => `<button class="${V.cardMode === id ? 'on' : ''}" data-act="cmode" data-m="${id}" aria-pressed="${V.cardMode === id}">${n}</button>`).join('')}</div>
+  <div class="cv"><canvas id="cv" role="img" aria-label="공유 카드 미리보기"></canvas></div>
+  <div class="foot"><button class="btn p w" data-act="saveImg">이미지 저장·공유하기</button>
+  ${isMonth ? `<button class="btn w" data-act="monthBlog">이 달 결산 블로그 글 만들기</button>` : ''}</div>
+  <p class="note">${ico.info}<span>휴대폰에서는 저장 버튼을 누르면 공유 메뉴가 열려서 인스타그램으로 바로 보낼 수 있어요. 컴퓨터에서는 이미지 파일로 저장돼요.</span></p>`;
+}
+async function paintCard() {
+  const cv = $('#cv'); if (!cv) return;
+  if (V.cardSrc.type === 'month') await drawMonthCard(cv, V.cardSrc.ym, V.cardMode);
+  else { const r = byId(V.cardSrc.id); if (r) await drawRecordCard(cv, r, V.cardMode); }
+}
+
+/* ---------- Blog text ---------- */
+function blogFor() {
+  const src = V.cardSrc || {};
+  if (V.blogStyle === 'month') {
+    const ym = src.ym || ((byId(src.id) || {}).date || today()).slice(0, 7);
+    const [yy, mm] = ym.split('-'); const items = sorted(done().filter(r => (r.date || '').startsWith(ym))).reverse();
+    const mv = items.filter(r => r.kind === 'movie'), bk = items.filter(r => r.kind === 'book');
+    const best = items.filter(r => r.rating).sort((a, b) => b.rating - a.rating)[0];
+    const secs = [];
+    secs.push({ p: `${yy}년 ${+mm}월 한 달 동안 영화 ${mv.length}편, 책 ${bk.length}권을 기록했다.${best ? ` 이번 달 최고는 「${best.title}」.` : ''}` });
+    for (const [label, arr] of [['이번 달 본 영화', mv], ['이번 달 읽은 책', bk]]) if (arr.length) secs.push({ h: label, list: arr.map(r => `${r.title}${r.creator ? ' (' + r.creator + ')' : ''} ${'★'.repeat(r.rating || 0)}${'☆'.repeat(r.rating ? 5 - r.rating : 0)}${r.line ? ' · ' + r.line : ''}`) });
+    const tags = ['월간결산', `${+mm}월결산`, '영화기록', '독서기록', ...new Set(items.flatMap(r => r.tags || []))].slice(0, 10);
+    return { title: `${yy}년 ${+mm}월 결산 · 영화 ${mv.length}편, 책 ${bk.length}권`, secs, tags };
+  }
+  const r = byId(src.id); if (!r) return { title: '', secs: [], tags: [] };
+  const k = K[r.kind], stars = r.rating ? '★'.repeat(r.rating) + '☆'.repeat(5 - r.rating) : '';
+  const tags = [r.title.replace(/\s/g, ''), r.creator ? r.creator.replace(/\s/g, '') : '', r.kind === 'movie' ? '영화리뷰' : '책리뷰', r.kind === 'movie' ? '영화추천' : '독서기록', ...(r.tags || [])].filter(Boolean);
+  if (V.blogStyle === 'diary') {
+    const d = r.date ? new Date(r.date + 'T00:00') : null;
+    const secs = [{ p: `${d ? `${d.getMonth() + 1}월 ${d.getDate()}일, ` : ''}${r.where ? r.where + '에서 ' : ''}「${r.title}」을(를) ${r.kind === 'movie' ? '봤다' : '다 읽었다'}.` }];
+    if (r.line) secs.push({ p: r.line });
+    if (r.quote) secs.push({ q: r.quote });
+    if (r.note) secs.push({ p: r.note });
+    if (stars) secs.push({ p: `오늘의 별점 ${stars}` });
+    return { title: `${k.n} 일기 · ${r.title}`, secs, tags };
+  }
+  const info = [r.creator ? `${k.who} ${r.creator}` : '', r.year ? `${r.kind === 'movie' ? '개봉' : '출간'} ${r.year}` : ''].filter(Boolean).join(' · ');
+  const when = [r.date ? `${r.kind === 'movie' ? '본 날짜' : '읽은 날짜'} ${fmtDate(r.date)}` : '', r.where].filter(Boolean).join(' · ');
+  const secs = [{ h: '기본 정보', list: [info, r.publisher ? `출판사 ${r.publisher}` : '', r.extra, when].filter(Boolean) }];
+  if (r.rating || r.line) secs.push({ h: '별점과 한줄평', list: [stars ? `별점 ${stars} (${r.rating}/5)` : '', r.line ? `한줄평: ${r.line}` : ''].filter(Boolean) });
+  if (r.quote) secs.push({ h: '기억에 남는 문장', q: r.quote });
+  if (r.note) secs.push({ h: '감상', p: r.note });
+  return { title: `[${k.n} 리뷰] ${r.title}${r.year ? ` (${r.year})` : ''}${r.line ? ' — ' + r.line : ''}`, secs, tags };
+}
+function blogText(b) {
+  const out = [];
+  for (const s of b.secs) { if (s.h) out.push('■ ' + s.h); if (s.list) out.push(...s.list); if (s.q) out.push('“' + s.q + '”'); if (s.p) out.push(s.p); out.push(''); }
+  out.push(b.tags.map(t => '#' + t).join(' '));
+  return out.join('\n');
+}
+function blogHtml(b, forPreview) {
+  const H = forPreview ? 'h4' : 'h3';
+  const body = b.secs.map(s => [s.h ? `<${H}>${esc(s.h)}</${H}>` : '', s.list ? `<p>${s.list.map(esc).join('<br>')}</p>` : '', s.q ? `<blockquote><p>“${esc(s.q)}”</p></blockquote>` : '', s.p ? `<p>${esc(s.p).replace(/\n/g, '<br>')}</p>` : ''].join('')).join('');
+  return body + `<p class="ht">${esc(b.tags.map(t => '#' + t).join(' '))}</p>`;
+}
+function vBlog() {
+  const b = blogFor();
+  const styles = V.cardSrc.type === 'month' ? [['month', '월간 결산형']] : [['review', '리뷰형'], ['diary', '짧은 일기형'], ['month', '월간 결산형']];
+  return `<div class="bar"><button class="ib" data-act="go" data-v="${V.cardSrc.type === 'month' ? 'card' : 'detail'}" aria-label="뒤로">${ico.back}</button><h1>블로그 글 만들기</h1><span class="ib"></span></div>
+  <div class="chips" style="margin-top:8px">${styles.map(([id, n]) => `<button class="chip ${V.blogStyle === id ? 'on' : ''}" data-act="bstyle" data-s="${id}" aria-pressed="${V.blogStyle === id}">${n}</button>`).join('')}</div>
+  <div class="pre"><p class="sub" style="font-size:12px;margin-bottom:4px">제목</p><p class="ttl">${esc(b.title)}</p><div style="height:1px;background:var(--line);margin:0 0 12px"></div><div class="bd">${blogHtml(b, true)}</div></div>
+  <div class="foot">
+    <button class="btn p w" data-act="copyBody" style="height:52px">본문 복사하기</button>
+    <div class="g2"><button class="btn" data-act="copyTitle">제목 복사</button><a class="btn" href="https://blog.naver.com/GoBlogWrite.naver" target="_blank" rel="noopener">네이버 블로그 열기</a></div>
+  </div>
+  <p class="note">${ico.info}<span>제목과 본문을 따로 복사해서 네이버 블로그 글쓰기에 붙여넣으세요. 소제목과 인용 서식이 함께 들어가요. 포스터나 카드 이미지는 인스타 카드 화면에서 저장해 사진으로 넣으면 돼요.</span></p>`;
+}
+
+/* ---------- Stats ---------- */
+function vStats() {
+  const y = String(V.year); const items = done().filter(r => (r.date || '').startsWith(y));
+  const months = Array.from({ length: 12 }, (_, i) => { const m = y + '-' + pad(i + 1); const a = items.filter(r => r.date.startsWith(m)); return { m: i + 1, mv: a.filter(r => r.kind === 'movie').length, bk: a.filter(r => r.kind === 'book').length }; });
+  const max = Math.max(1, ...months.map(x => x.mv + x.bk));
+  const rated = items.filter(r => r.rating); const avg = rated.length ? (rated.reduce((s, r) => s + r.rating, 0) / rated.length).toFixed(1) : '-';
+  const count = (arr) => { const m = new Map(); arr.forEach(v => v && m.set(v, (m.get(v) || 0) + 1)); return [...m].sort((a, b) => b[1] - a[1]).slice(0, 5); };
+  const tags = count(items.flatMap(r => r.tags || [])), people = count(items.map(r => r.creator));
+  const best = sorted(items.filter(r => r.rating === 5)).slice(0, 6);
+  return `<div class="top"><div><p class="sub">한 해 돌아보기</p><h1>${y}년 통계</h1></div>
+    <div style="display:flex;gap:6px"><button class="ib o" data-act="yr" data-d="-1" aria-label="이전 해">${ico.chevL}</button><button class="ib o" data-act="yr" data-d="1" aria-label="다음 해">${ico.chev}</button></div></div>
+  <div class="card stats" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+    <div><p class="sub">영화</p><p class="big" style="color:var(--mv)">${items.filter(r => r.kind === 'movie').length}<small>편</small></p></div>
+    <div><p class="sub">책</p><p class="big" style="color:var(--bk)">${items.filter(r => r.kind === 'book').length}<small>권</small></p></div>
+    <div><p class="sub">평균 별점</p><p class="big">${avg}</p></div>
+  </div>
+  <div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px"><h2 style="margin:0;font-size:16px">월별 기록</h2>
+    <span class="sub"><span style="color:var(--mv)">■</span> 영화 <span style="color:var(--bk);margin-left:8px">■</span> 책</span></div>
+    <div class="bars">${months.map(x => `<div class="br"><span>${x.m}월</span><span class="bt" role="img" aria-label="${x.m}월 영화 ${x.mv}편, 책 ${x.bk}권"><i style="width:${x.mv / max * 100}%;background:var(--mv)"></i><i style="width:${x.bk / max * 100}%;background:var(--bk)"></i></span><span style="text-align:right;color:var(--ink)">${x.mv + x.bk || ''}</span></div>`).join('')}</div></div>
+  ${best.length ? `<div class="card"><h2 style="margin:0 0 10px;font-size:16px">별 다섯 개</h2><div class="list" style="padding:0">${best.map(itemHtml).join('')}</div></div>` : ''}
+  <div class="card" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px">
+    <div><h2 style="margin:0 0 4px;font-size:16px">많이 쓴 태그</h2>${tags.length ? tags.map(([t, n]) => `<div class="kv"><span># ${esc(t)}</span><span class="sub">${n}</span></div>`).join('') : '<p class="sub">아직 태그가 없어요</p>'}</div>
+    <div><h2 style="margin:0 0 4px;font-size:16px">자주 만난 감독·저자</h2>${people.length ? people.map(([t, n]) => `<div class="kv"><span>${esc(t)}</span><span class="sub">${n}</span></div>`).join('') : '<p class="sub">아직 기록이 없어요</p>'}</div>
+  </div>${navHtml()}`;
+}
+
+/* ---------- Settings ---------- */
+let installEvt = null;
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+function vSettings() {
+  return `<div class="top"><div><p class="sub">기록장</p><h1>설정</h1></div></div>
+  <div class="card"><div class="status"><span class="dot" style="background:var(--bk)"></span><b style="color:var(--ink)">이 기기에 저장 중</b></div>
+    <p class="sub" style="margin-top:8px">기록은 이 휴대폰이나 컴퓨터 안에만 저장돼요. 다른 기기로 옮기려면 아래 백업 파일을 저장해서 그 기기에서 불러오세요.</p>
+    <p class="sub" style="margin-top:8px">기록 ${S.items.length}개</p></div>
+  ${standalone() ? '' : `<div class="card"><h2 style="margin:0 0 6px;font-size:16px">앱으로 설치하기</h2>
+    ${installEvt ? `<p class="sub" style="margin-bottom:12px">홈 화면이나 바탕화면에 아이콘이 생기고, 앱처럼 따로 열려요.</p><button class="btn bkp w" data-act="install">설치하기</button>` :
+      isIOS ? '<p class="sub">Safari 아래쪽 공유 버튼을 누르고 \'홈 화면에 추가\'를 고르면 앱처럼 쓸 수 있어요.</p>' :
+      '<p class="sub">브라우저 메뉴에서 \'앱 설치\' 또는 \'홈 화면에 추가\'를 고르면 앱처럼 쓸 수 있어요.</p>'}</div>`}
+  <div class="card"><h2 style="margin:0 0 6px;font-size:16px">백업</h2><p class="sub" style="margin-bottom:12px">기록 전체를 파일로 저장하거나, 저장해 둔 파일에서 다시 불러와요. Claude에서 쓰던 기록장의 백업 파일도 불러올 수 있어요.</p>
+    <div class="g2"><button class="btn" data-act="export">백업 파일 저장</button><button class="btn" data-act="import">백업 불러오기</button></div></div>
+  <p class="sub" style="margin:16px 20px 0;font-size:12px">영화 정보와 포스터는 위키백과·위키데이터, 책 정보와 표지는 카카오 책 검색에서 가져와요.</p>
+  ${navHtml()}`;
+}
+
+/* ---------- render ---------- */
+function render() {
+  if (V.view === 'home' && document.activeElement && document.activeElement.id === 'q' && !V.confirm) { paintRes(); return; }
+  const keepFocus = document.activeElement && document.activeElement.id === 'q';
+  const pos = keepFocus ? document.activeElement.selectionStart : 0;
+  if (V.view === 'edit') { syncDraft(); }
+  const views = { home: vHome, want: vWant, edit: vEdit, detail: vDetail, card: vCard, blog: vBlog, stats: vStats, settings: vSettings };
+  if (V.view === 'edit' && document.getElementById('f')) return; // don't rebuild an open form on sync
+  app.innerHTML = (views[V.view] || vHome)() + (V.confirm ? `<div class="modal" role="dialog" aria-modal="true"><div><p>${esc(V.confirm.msg)}</p><div class="g2"><button class="btn" data-act="cno">취소</button><button class="btn d" data-act="cyes" style="background:#3A1C1A">삭제</button></div></div></div>` : '');
+  if (keepFocus) { const q = $('#q'); if (q) { q.focus(); q.setSelectionRange(pos, pos); } }
+  if (V.view === 'card') paintCard();
+}
+const go = v => { V.view = v; V.confirm = null; app.innerHTML = ''; render(); window.scrollTo(0, 0); };
+let tt;
+function toast(msg) { let t = $('.toast'); if (!t) { t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); } t.textContent = msg; clearTimeout(tt); tt = setTimeout(() => t.remove(), 2600); }
+
+function syncDraft() {
+  const f = document.getElementById('f'); if (!f || !V.draft) return;
+  for (const n of ['title', 'creator', 'year', 'extra', 'publisher', 'date', 'line', 'quote', 'note']) if (f.elements[n]) V.draft[n] = f.elements[n].value;
+  if (f.elements.tags) V.draft.tags = f.elements.tags.value.split(/[#,\s]+/).map(s => s.trim()).filter(Boolean);
+}
+const rerenderForm = () => { syncDraft(); app.innerHTML = vEdit(); };
+function newDraft(want) { return { id: uid(), kind: V.tab === 'book' ? 'book' : 'movie', status: want ? 'want' : 'done', title: '', creator: '', year: '', date: today(), where: V.tab === 'book' ? '종이책' : '영화관', rating: 0, line: '', quote: '', note: '', tags: [], poster: '', extra: '', publisher: '', link: '' }; }
+async function saveDraft() {
+  syncDraft(); const d = V.draft;
+  if (!d.title.trim()) { toast('제목을 적어 주세요'); $('#title') && $('#title').focus(); return; }
+  const old = byId(d.id);
+  const rec = { ...d, imgHint: undefined, posterLoading: undefined, extra: (d.extra || '').trim(), link: d.link || '', title: d.title.trim(), creator: d.creator.trim(), year: String(d.year).trim(), createdAt: old ? old.createdAt || Date.now() : Date.now(), updatedAt: Date.now() };
+  if (rec.status === 'want') { rec.rating = 0; }
+  try { await put(rec); } catch { return; }
+  V.id = rec.id; V.back = rec.status === 'want' ? 'want' : 'home'; V.draft = null; go('detail'); toast('저장했어요');
+}
+async function resizeImage(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+    const s = Math.min(1, 420 / img.width, 600 / img.height);
+    const c = document.createElement('canvas'); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    return c.toDataURL('image/jpeg', 0.72);
+  } finally { URL.revokeObjectURL(url); }
+}
+async function saveFile(filename, blob) {
+  try {
+    const file = new File([blob], filename, { type: blob.type });
+    if (navigator.canShare && navigator.canShare({ files: [file] }) && /png|jpe?g/.test(filename)) { await navigator.share({ files: [file] }); return; }
+  } catch (e) { if (e && e.name === 'AbortError') return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+async function copyRich(html, text) {
+  try {
+    if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) {
+      await navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob([html], { type: 'text/html' }), 'text/plain': new Blob([text], { type: 'text/plain' }) })]);
+      return true;
+    }
+  } catch {}
+  try { await navigator.clipboard.writeText(text); return true; } catch {}
+  const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select();
+  let ok = false; try { ok = document.execCommand('copy'); } catch {} ta.remove(); return ok;
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const a = b.dataset.act;
+  switch (a) {
+    case 'go': if (b.dataset.v === 'detail' || b.dataset.v === 'card') { V.view = b.dataset.v; render(); window.scrollTo(0, 0); } else go(b.dataset.v); break;
+    case 'tab': V.tab = b.dataset.t; render(); break;
+    case 'open': V.id = b.dataset.id; V.back = V.view === 'stats' ? 'stats' : V.view; go('detail'); break;
+    case 'new': V.lookup = null; V.draft = newDraft(!!b.dataset.want || V.view === 'want'); go('edit'); setTimeout(() => $('#title') && $('#title').focus(), 50); break;
+    case 'edit': V.lookup = null; V.draft = JSON.parse(JSON.stringify(byId(V.id))); go('edit'); break;
+    case 'finish': V.lookup = null; V.draft = { ...JSON.parse(JSON.stringify(byId(V.id))), status: 'done', date: today() }; go('edit'); break;
+    case 'cancel': { const had = V.draft && byId(V.draft.id); V.draft = null; go(had ? 'detail' : (V.back || 'home')); break; }
+    case 'save': saveDraft(); break;
+    case 'kind': syncDraft(); V.draft.kind = b.dataset.k; if (!K[V.draft.kind].ways.includes(V.draft.where)) V.draft.where = ''; V.lookup = null; V.lastLookup = null; rerenderForm(); maybeAuto(100); break;
+    case 'status': V.draft.status = b.dataset.s; rerenderForm(); break;
+    case 'rate': { const n = +b.dataset.n; V.draft.rating = V.draft.rating === n ? n - 1 : n; rerenderForm(); break; }
+    case 'img': $('#imgIn').value = ''; $('#imgIn').click(); break;
+    case 'way': syncDraft(); V.draft.where = V.draft.where === b.dataset.w ? '' : b.dataset.w; app.innerHTML = vEdit(); break;
+    case 'lookup': runLookup(); break;
+    case 'fill': { const it = V.lookup && V.lookup.items[+b.dataset.i]; if (!it) break; syncDraft();
+      Object.assign(V.draft, { title: it.title, creator: it.creator || V.draft.creator, year: it.year || V.draft.year, extra: it.extra || V.draft.extra, publisher: it.publisher || V.draft.publisher || '', link: it.url || V.draft.link, imgHint: '' });
+      V.lastLookup = V.draft.kind + ':' + it.title;
+      if (it.genres.length) V.draft.tags = [...new Set([...(V.draft.tags || []), ...it.genres])];
+      V.lookup = null; const src = it.full || it.image; V.draft.posterLoading = !!src && !V.draft.poster; app.innerHTML = vEdit(); toast('정보를 채웠어요');
+      if (src && !V.draft.poster) { const d = V.draft; const img = await fetchPoster(src); if (V.draft !== d) break; syncDraft(); d.posterLoading = false; if (img) d.poster = img; else d.imgHint = src; if (V.view === 'edit') app.innerHTML = vEdit(); if (!img) toast('포스터를 가져오지 못했어요. 직접 넣어 주세요'); }
+      break; }
+    case 'rmimg': V.draft.poster = ''; rerenderForm(); break;
+    case 'askDel': V.confirm = { msg: `「${byId(V.id).title}」 기록을 지울까요? 되돌릴 수 없어요.`, id: V.id }; render(); break;
+    case 'cno': V.confirm = null; render(); break;
+    case 'cyes': { const id = V.confirm.id; V.confirm = null; await del(id); go(V.back === 'detail' ? 'home' : V.back); toast('삭제했어요'); break; }
+    case 'card': V.cardSrc = { type: 'rec', id: V.id }; go('card'); break;
+    case 'monthCard': V.cardSrc = { type: 'month', ym: thisMonth() }; go('card'); break;
+    case 'mon': { const [y, m] = V.cardSrc.ym.split('-').map(Number); const d = new Date(y, m - 1 + +b.dataset.d, 1); V.cardSrc.ym = d.getFullYear() + '-' + pad(d.getMonth() + 1); render(); break; }
+    case 'cmode': V.cardMode = b.dataset.m; render(); break;
+    case 'saveImg': { await paintCard(); const cv = $('#cv'); const blob = await new Promise(r => cv.toBlob(r, 'image/png'));
+      const name = V.cardSrc.type === 'month' ? `기록장-${V.cardSrc.ym}-결산.png` : `기록장-${(byId(V.cardSrc.id) || {}).title || 'card'}.png`;
+      await saveFile(name.replace(/[\\/:*?"<>|]/g, ''), blob); break; }
+    case 'blog': V.cardSrc = { type: 'rec', id: V.id }; V.blogStyle = 'review'; go('blog'); break;
+    case 'monthBlog': V.blogStyle = 'month'; go('blog'); break;
+    case 'bstyle': V.blogStyle = b.dataset.s; render(); break;
+    case 'copyBody': { const bl = blogFor(); const ok = await copyRich(blogHtml(bl, false), blogText(bl)); toast(ok ? '본문을 복사했어요. 블로그 글쓰기에 붙여넣으세요' : '복사하지 못했어요'); break; }
+    case 'copyTitle': { const ok = await copyRich(esc(blogFor().title), blogFor().title); toast(ok ? '제목을 복사했어요' : '복사하지 못했어요'); break; }
+    case 'yr': V.year += +b.dataset.d; render(); break;
+    case 'export': await saveFile(`기록장-백업-${today()}.json`, new Blob([JSON.stringify({ app: 'reclog', v: 1, items: S.items }, null, 1)], { type: 'application/json' })); break;
+    case 'import': $('#jsonIn').value = ''; $('#jsonIn').click(); break;
+    case 'install': { if (!installEvt) break; installEvt.prompt(); try { await installEvt.userChoice; } catch {} installEvt = null; render(); break; }
+  }
+});
+document.addEventListener('submit', e => { e.preventDefault(); if (e.target.id === 'f') saveDraft(); });
+const paintRes = () => { const el = $('#res'); if (el) el.innerHTML = homeResults(); };
+document.addEventListener('input', e => {
+  if (e.target.id === 'title' && V.draft) { const el = $('#sites'); if (el) el.innerHTML = sitesFor(V.draft.kind, e.target.value.trim()); if (!e.isComposing) maybeAuto(); }
+  if (e.target.id === 'q') { V.q = e.target.value; if (!e.isComposing) paintRes(); }
+  if (e.target.id === 'pz') e.target.textContent = '';
+});
+document.addEventListener('compositionend', e => {
+  if (e.target.id === 'q') { V.q = e.target.value; paintRes(); }
+  if (e.target.id === 'title') maybeAuto();
+});
+document.addEventListener('paste', async e => {
+  if (V.view !== 'edit' || !V.draft) return;
+  const file = [...(e.clipboardData ? e.clipboardData.items : [])].find(i => i.kind === 'file' && i.type.startsWith('image/'));
+  if (!file) { if (e.target.id === 'pz') { e.preventDefault(); toast('이미지가 아니에요. 이미지를 복사한 뒤 붙여넣어 주세요'); } return; }
+  e.preventDefault();
+  try { syncDraft(); V.draft.poster = await resizeImage(file.getAsFile()); app.innerHTML = vEdit(); toast('사진을 넣었어요'); } catch { toast('이 이미지는 넣을 수 없어요'); }
+});
+$('#imgIn').addEventListener('change', async e => {
+  const f = e.target.files[0]; if (!f || !V.draft) return;
+  try { V.draft.poster = await resizeImage(f); rerenderForm(); } catch { toast('이 사진은 열 수 없어요'); }
+});
+$('#jsonIn').addEventListener('change', async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const data = JSON.parse(await f.text()); const arr = Array.isArray(data) ? data : data.items;
+    if (!Array.isArray(arr)) throw 0;
+    let n = 0; for (const r of arr) { if (r && r.id && r.title && (r.kind === 'movie' || r.kind === 'book')) { await put({ ...r, tags: Array.isArray(r.tags) ? r.tags : [] }); n++; } }
+    toast(`기록 ${n}개를 불러왔어요`); render();
+  } catch { toast('백업 파일을 읽지 못했어요'); }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && V.confirm) { V.confirm = null; render(); } });
+
+render();
+connect();
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; if (V.view === 'settings') render(); });
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
